@@ -18,6 +18,10 @@ val localProps = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 
+/** local.properties first, then the environment variable of the same name; blank counts as missing. */
+fun buildSecret(name: String): String? =
+    (localProps.getProperty(name) ?: System.getenv(name))?.trim()?.takeIf { it.isNotEmpty() }
+
 android {
     namespace = "io.github.prateekthakur272.xenora"
     compileSdk {
@@ -28,21 +32,44 @@ android {
         applicationId = "io.github.prateekthakur272.xenora"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        // The release workflow passes these from the git tag; local builds keep the defaults.
+        versionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
+        versionName = (project.findProperty("versionName") as String?) ?: "1.0"
 
-        // Get these at https://my.telegram.org/apps and put them in local.properties
-        buildConfigField("int", "TELEGRAM_API_ID", (localProps.getProperty("TELEGRAM_API_ID") ?: "0"))
-        buildConfigField("String", "TELEGRAM_API_HASH", "\"${localProps.getProperty("TELEGRAM_API_HASH") ?: ""}\"")
+        // Get these at https://my.telegram.org/apps. A value in local.properties wins; otherwise the environment variable
+        // of the same name is used (CI and the release workflow); with neither, the build uses 0 / empty and cannot sign in.
+        buildConfigField("int", "TELEGRAM_API_ID", (buildSecret("TELEGRAM_API_ID")?.toIntOrNull() ?: 0).toString())
+        buildConfigField("String", "TELEGRAM_API_HASH", "\"${buildSecret("TELEGRAM_API_HASH").orEmpty()}\"")
 
         // OAuth web client id Telegram accepts for "Continue with Google"; leave empty to hide the button.
-        buildConfigField("String", "GOOGLE_AUTH_CLIENT_ID", "\"${localProps.getProperty("GOOGLE_AUTH_CLIENT_ID") ?: ""}\"")
+        buildConfigField("String", "GOOGLE_AUTH_CLIENT_ID", "\"${buildSecret("GOOGLE_AUTH_CLIENT_ID").orEmpty()}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Release signing: a local key.properties file wins; otherwise the environment (set by the release workflow);
+    // with neither, the release build is unsigned.
+    //   key.properties: storeFile=/path/to/xenora-release.p12  storePassword=...  keyAlias=...  keyPassword=...
+    val keyProps = Properties().apply {
+        rootProject.file("key.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+    }
+    fun signingValue(propName: String, envName: String): String? =
+        (if (keyProps.isEmpty) System.getenv(envName) else keyProps.getProperty(propName))?.takeIf { it.isNotBlank() }
+    val releaseStoreFile = signingValue("storeFile", "KEYSTORE_PATH")?.let { rootProject.file(it) }
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = releaseStoreFile
+                storePassword = signingValue("storePassword", "KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (releaseStoreFile != null) signingConfig = signingConfigs.getByName("release")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

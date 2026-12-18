@@ -82,7 +82,16 @@ class PushNotificationManager @Inject constructor(
             .setAutoCancel(true)
             .setContentIntent(pending)
             .build()
-        manager.notify(FALLBACK_NOTIFICATION_ID, notification)
+        notifySafely(FALLBACK_NOTIFICATION_ID, notification)
+    }
+
+    /** Posts a notification unless the user has not granted (or has revoked) the notification permission. */
+    private fun notifySafely(id: Int, notification: android.app.Notification) {
+        try {
+            manager.notify(id, notification)
+        } catch (_: SecurityException) {
+            // Permission denied: nothing to show.
+        }
     }
 
     private fun createChannels() {
@@ -163,7 +172,7 @@ class PushNotificationManager @Inject constructor(
             .setAutoCancel(true)
             .setContentIntent(pending)
 
-        manager.notify(notification.id, builder.build())
+        notifySafely(notification.id, builder.build())
     }
 
     private fun senderPrefix(message: TdApi.Message, chatTitle: String): String? {

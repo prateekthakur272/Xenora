@@ -152,6 +152,10 @@ class UiPreviewActivity : ComponentActivity() {
                     "me-edit" -> MyProfileContent(MyProfileUiState(profile = meProfile, loading = false, editing = true, error = if (reply) "That username is already taken." else null), MyProfileActions())
                     "loading" -> ChatContent(ChatUiState(chat = privateChat, loading = true), ChatActions())
                     "empty" -> ChatContent(ChatUiState(chat = privateChat, loading = false), ChatActions())
+                    "attach" -> {
+                        ChatContent(ChatUiState(chat = privateChat, messages = privateMessages(), loading = false), ChatActions())
+                        io.github.prateekthakur272.xenora.presentation.features.chat.composable.AttachmentSheet(onPick = {}, onDismiss = {})
+                    }
                     "group" -> ChatContent(ChatUiState(chat = groupChat, messages = groupMessages(), loading = false), ChatActions())
                     else -> {
                         val msgs = privateMessages()
