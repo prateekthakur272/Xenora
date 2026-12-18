@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App action icon: 24dp grid, rounded line. Colour is applied by the Icon tint. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path
+        android:pathData="M12,3.5V9.5M8.5,9.5H15.5A1.2,1.2 0 0,1 16.7,10.7V12H7.3V10.7A1.2,1.2 0 0,1 8.5,9.5Z"
+        android:strokeColor="#000000"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M7.3,12L5.5,19.2A1,1 0 0,0 6.5,20.5H17.5A1,1 0 0,0 18.5,19.2L16.7,12M10,16.2V20.5M14,16.2V20.5"
+        android:strokeColor="#000000"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

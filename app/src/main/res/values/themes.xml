@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light here, dark in values-night, so the window behind the first frame never flashes the wrong colour. -->
+    <style name="Theme.Xenora" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/xenora_background</item>
+    </style>
+
+    <!-- Shown while the app starts; MainActivity keeps it up until the login state is known. -->
+    <style name="Theme.Xenora.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/xenora_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.Xenora</item>
+    </style>
+</resources>

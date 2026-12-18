@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "722157598644",
+    "project_id": "xenora-telegram-client",
+    "storage_bucket": "xenora-telegram-client.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:722157598644:android:a6d4f02ad27a4e8e7c64e1",
+        "android_client_info": {
+          "package_name": "io.github.prateekthakur272.xenora"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDMdRBfCmKDdxMmaEyeHBRX5ERaK4VIFdE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
