@@ -1,6 +1,9 @@
 package io.github.prateekthakur272.xenora.presentation.theme
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 
 /**
  * Xenora's brand palette. Every colour in the app should come from [MaterialTheme.colorScheme]
@@ -39,7 +42,14 @@ internal object Palette {
     val Red90 = Color(0xFFFFDAD6)
     val Red10 = Color(0xFF410002)
     val Red30 = Color(0xFF93000A)
+    // Secret chat emerald accent (Telegram-style green for light & dark surfaces)
+    val SecretGreenLight = Color(0xFF1E9E49)
+    val SecretGreenDark = Color(0xFF55D16B)
 }
+
+@Composable
+fun secretChatAccentColor(): Color =
+    if (MaterialTheme.colorScheme.background.luminance() > 0.5f) Palette.SecretGreenLight else Palette.SecretGreenDark
 
 /** QR codes must stay dark-on-light in both themes or scanners fail. */
 val QrInk = Color(0xFF111111)

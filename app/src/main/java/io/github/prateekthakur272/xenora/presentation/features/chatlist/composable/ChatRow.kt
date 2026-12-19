@@ -34,6 +34,7 @@ import io.github.prateekthakur272.xenora.presentation.common.MessageStatusMark
 import io.github.prateekthakur272.xenora.presentation.common.VerifiedBadge
 import io.github.prateekthakur272.xenora.presentation.common.formatChatTime
 import io.github.prateekthakur272.xenora.presentation.media.Avatar
+import io.github.prateekthakur272.xenora.presentation.theme.secretChatAccentColor
 
 /**
  * One conversation: avatar, name with the verified check, last message, delivery ticks and time, and either
@@ -71,17 +72,20 @@ internal fun ChatRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Title and badge take all the room the time and ticks leave, so those stay at the right edge.
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    if (chat.kind == ChatKind.Secret) {
+                    val isSecret = chat.kind == ChatKind.Secret
+                    val secretColor = if (isSecret) secretChatAccentColor() else Color.Unspecified
+                    if (isSecret) {
                         Icon(
                             AppIcons.Lock,
                             contentDescription = "Secret chat",
                             modifier = Modifier.padding(end = 5.dp).size(15.dp),
-                            tint = colors.primary,
+                            tint = secretColor,
                         )
                     }
                     Text(
                         chat.title, Modifier.weight(1f, fill = false),
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = secretColor,
                         style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                     )
                     if (chat.isVerified) {
