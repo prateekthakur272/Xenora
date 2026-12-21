@@ -28,6 +28,7 @@ import coil3.compose.AsyncImage
 import io.github.prateekthakur272.xenora.domain.model.FileState
 import io.github.prateekthakur272.xenora.presentation.common.AppLoader
 import io.github.prateekthakur272.xenora.presentation.common.AvatarPlaceholder
+import io.github.prateekthakur272.xenora.presentation.common.SavedMessagesAvatar
 import io.github.prateekthakur272.xenora.domain.usecase.DownloadFile
 import io.github.prateekthakur272.xenora.domain.usecase.ObserveFile
 import io.github.prateekthakur272.xenora.domain.usecase.PauseFileDownload
@@ -78,7 +79,11 @@ fun rememberFileState(fileId: Int?, autoDownload: Boolean = true): FileState? {
 
 /** A round profile picture: the photo once it has loaded, otherwise a coloured circle with [name]'s initials. */
 @Composable
-fun Avatar(fileId: Int?, name: String, size: Dp, modifier: Modifier = Modifier) {
+fun Avatar(fileId: Int?, name: String, size: Dp, modifier: Modifier = Modifier, isSavedMessages: Boolean = false) {
+    if (isSavedMessages) {
+        SavedMessagesAvatar(size, modifier)
+        return
+    }
     val file = rememberFileState(fileId)
     val path = file?.path
     if (path != null) {

@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -64,6 +65,22 @@ fun AvatarPlaceholder(name: String, size: Dp, modifier: Modifier = Modifier) {
             initials,
             style = TextStyle(fontSize = (size.value * if (initials.length > 1) 0.36f else 0.44f).sp, fontWeight = FontWeight.SemiBold, color = Color.White),
             maxLines = 1,
+        )
+    }
+}
+
+/** The blue bookmark badge used for the signed-in user's own "Saved Messages" chat. */
+@Composable
+fun SavedMessagesAvatar(size: Dp, modifier: Modifier = Modifier) {
+    Box(
+        modifier.size(size).clip(CircleShape).background(Brush.verticalGradient(listOf(Color(0xFF5CAFFA), Color(0xFF408ACF)))),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            AppIcons.Bookmark,
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(size * 0.5f),
         )
     }
 }

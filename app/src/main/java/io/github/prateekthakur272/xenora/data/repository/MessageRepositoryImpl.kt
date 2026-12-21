@@ -2,12 +2,14 @@ package io.github.prateekthakur272.xenora.data.repository
 
 import io.github.prateekthakur272.xenora.data.mapper.TdMapper
 import io.github.prateekthakur272.xenora.data.telegram.MessageEvent
+import io.github.prateekthakur272.xenora.data.telegram.TdException
 import io.github.prateekthakur272.xenora.data.telegram.TelegramClient
 import io.github.prateekthakur272.xenora.data.telegram.request
 import io.github.prateekthakur272.xenora.domain.model.Message
 import io.github.prateekthakur272.xenora.domain.model.MessageActions
 import io.github.prateekthakur272.xenora.domain.model.MessageUpdate
 import io.github.prateekthakur272.xenora.domain.model.OutgoingAttachment
+import io.github.prateekthakur272.xenora.domain.model.SharedMediaFilter
 import io.github.prateekthakur272.xenora.domain.repository.MessageRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -144,6 +146,28 @@ class MessageRepositoryImpl @Inject constructor(
             client.request(TdApi.SearchChatMessages(chatId, null, trimmed, null, 0, 0, 50, null)).messages
         }
         return raw.orEmpty().map(mapper::message)
+    }
+
+    override suspend fun sharedMedia(
+        chatId: Long,
+        filter: SharedMediaFilter,
+        fromMessageId: Long,
+        limit: Int,
+    ): List<Message> {
+        if (client.store.chat(chatId)?.type is TdApi.ChatTypeSecret) return emptyList()
+        val tdFilter: TdApi.SearchMessagesFilter = when (filter) {
+            SharedMediaFilter.Media -> TdApi.SearchMessagesFilterPhotoAndVideo()
+            SharedMediaFilter.Files -> TdApi.SearchMessagesFilterDocument()
+            SharedMediaFilter.Links -> TdApi.SearchMessagesFilterUrl()
+        }
+        return try {
+            client.request(TdApi.SearchChatMessages(chatId, null, "", null, fromMessageId, 0, limit, tdFilter))
+                .messages.orEmpty()
+                .filter { it.id != fromMessageId }
+                .map(mapper::message)
+        } catch (_: TdException) {
+            emptyList()
+        }
     }
 
     override suspend fun sendTyping(chatId: Long) {

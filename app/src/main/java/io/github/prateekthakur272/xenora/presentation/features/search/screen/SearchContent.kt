@@ -144,13 +144,13 @@ private fun SectionHeader(title: String) {
 @Composable
 private fun ResultRow(
     avatarFileId: Int?, name: String, title: androidx.compose.ui.text.AnnotatedString, subtitle: androidx.compose.ui.text.AnnotatedString,
-    trailing: String? = null, verified: Boolean = false, onClick: () -> Unit,
+    trailing: String? = null, verified: Boolean = false, isSavedMessages: Boolean = false, onClick: () -> Unit,
 ) {
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
-        Avatar(avatarFileId, name, 48.dp)
+        Avatar(avatarFileId, name, 48.dp, isSavedMessages = isSavedMessages)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(title, Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -169,7 +169,7 @@ private fun ChatResult(chat: Chat, query: String, onClick: () -> Unit) {
     ResultRow(
         chat.avatarFileId, chat.title, highlight(chat.title, query, accent),
         androidx.compose.ui.text.AnnotatedString(listOfNotNull(kind, chat.lastMessagePreview.takeIf { it.isNotBlank() }).joinToString(" · ")),
-        verified = chat.isVerified, onClick = onClick,
+        verified = chat.isVerified, isSavedMessages = chat.isSavedMessages, onClick = onClick,
     )
 }
 
@@ -190,6 +190,6 @@ private fun MessageResult(hit: MessageHit, query: String, onClick: () -> Unit) {
     ResultRow(
         hit.chatAvatarFileId, hit.chatTitle, androidx.compose.ui.text.AnnotatedString(hit.chatTitle),
         highlight(if (hit.senderName != null) "${hit.senderName}: $body" else body, query, accent),
-        trailing = formatChatTime(hit.date), onClick = onClick,
+        trailing = formatChatTime(hit.date), isSavedMessages = hit.isSavedMessages, onClick = onClick,
     )
 }

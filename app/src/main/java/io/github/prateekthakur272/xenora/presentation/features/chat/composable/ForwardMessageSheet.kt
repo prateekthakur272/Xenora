@@ -139,7 +139,7 @@ private fun ForwardTargetRow(chat: Chat, enabled: Boolean, onClick: () -> Unit) 
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Avatar(chat.avatarFileId, chat.title, 42.dp)
+        Avatar(chat.avatarFileId, chat.title, 42.dp, isSavedMessages = chat.isSavedMessages)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 if (chat.kind == ChatKind.Secret) {
@@ -157,7 +157,7 @@ private fun ForwardTargetRow(chat: Chat, enabled: Boolean, onClick: () -> Unit) 
                 ChatKind.Secret -> "Secret chat"
                 ChatKind.Group -> "Group"
                 ChatKind.Channel -> "Channel"
-                ChatKind.Private -> if (chat.isBot) "Bot" else "Direct message"
+                ChatKind.Private -> if (chat.isSavedMessages) "Cloud storage" else if (chat.isBot) "Bot" else "Direct message"
             }
             Text(
                 kindLabel,

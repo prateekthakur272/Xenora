@@ -20,6 +20,7 @@ import io.github.prateekthakur272.xenora.domain.model.FileState
 import io.github.prateekthakur272.xenora.domain.model.Message
 import io.github.prateekthakur272.xenora.domain.model.MessageActions
 import io.github.prateekthakur272.xenora.domain.model.MessageUpdate
+import io.github.prateekthakur272.xenora.domain.model.SharedMediaFilter
 import io.github.prateekthakur272.xenora.domain.model.UserProfile
 import io.github.prateekthakur272.xenora.domain.model.ReportStep
 import io.github.prateekthakur272.xenora.domain.model.UsernameAvailability
@@ -92,6 +93,13 @@ interface MessageRepository {
     suspend fun messageLink(chatId: Long, messageId: Long): String
     /** Searches messages matching [query] inside [chatId], newest first. */
     suspend fun searchMessages(chatId: Long, query: String): List<Message>
+    /** Loads shared photos/videos, files, or links in [chatId], newest first. */
+    suspend fun sharedMedia(
+        chatId: Long,
+        filter: SharedMediaFilter,
+        fromMessageId: Long = 0L,
+        limit: Int = 30,
+    ): List<Message> = emptyList()
     suspend fun sendTyping(chatId: Long)
     suspend fun markRead(chatId: Long, messageIds: List<Long>)
 }

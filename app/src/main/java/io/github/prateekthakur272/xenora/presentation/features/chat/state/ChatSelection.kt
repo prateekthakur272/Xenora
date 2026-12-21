@@ -45,6 +45,8 @@ internal fun summarizeMessageSelection(
             is MessageContent.Photo -> content.caption.takeIf { it.isNotBlank() }
             is MessageContent.Video -> content.caption.takeIf { it.isNotBlank() }
             is MessageContent.Document -> content.caption.takeIf { it.isNotBlank() }
+            is MessageContent.Call -> null
+            is MessageContent.Location -> "${content.displayTitle}: ${content.formattedCoordinates}"
             is MessageContent.Unsupported -> null
         }
     }

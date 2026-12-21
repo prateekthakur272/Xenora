@@ -2,18 +2,21 @@ package io.github.prateekthakur272.xenora.data.mapper
 
 import io.github.prateekthakur272.xenora.data.telegram.TelegramStore
 import io.github.prateekthakur272.xenora.data.telegram.key
+import io.github.prateekthakur272.xenora.domain.model.CallEndReason
 import io.github.prateekthakur272.xenora.domain.model.Chat
 import io.github.prateekthakur272.xenora.domain.model.ChatKind
 import io.github.prateekthakur272.xenora.domain.model.DeliveryStatus
 import io.github.prateekthakur272.xenora.domain.model.Message
 import io.github.prateekthakur272.xenora.domain.model.MessageContent
 import io.github.prateekthakur272.xenora.domain.model.Reply
+import io.github.prateekthakur272.xenora.domain.model.SAVED_MESSAGES_TITLE
 import io.github.prateekthakur272.xenora.domain.model.SecretChatDetails
 import io.github.prateekthakur272.xenora.domain.model.SecretChatStage
 import io.github.prateekthakur272.xenora.domain.model.UrlPreview
 import io.github.prateekthakur272.xenora.domain.model.UserProfile
 import io.github.prateekthakur272.xenora.domain.model.UserStatus
 import io.github.prateekthakur272.xenora.domain.model.formatAutoDeleteDuration
+import io.github.prateekthakur272.xenora.domain.model.formatCallDuration
 import org.drinkless.tdlib.TdApi
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -22,11 +25,17 @@ import javax.inject.Singleton
 @Singleton
 class TdMapper @Inject constructor(private val store: TelegramStore) {
 
+    fun isSavedMessages(c: TdApi.Chat): Boolean {
+        val selfId = (store.option("my_id") as? TdApi.OptionValueInteger)?.value ?: return false
+        return (c.type as? TdApi.ChatTypePrivate)?.userId == selfId
+    }
+
     fun chat(c: TdApi.Chat, list: TdApi.ChatList = TdApi.ChatListMain()): Chat {
         val main = c.positions.firstOrNull { it.list.key() == list.key() }
+        val saved = isSavedMessages(c)
         return Chat(
             id = c.id,
-            title = c.title,
+            title = if (saved) SAVED_MESSAGES_TITLE else c.title,
             kind = when (val t = c.type) {
                 is TdApi.ChatTypePrivate -> ChatKind.Private
                 is TdApi.ChatTypeSecret -> ChatKind.Secret
@@ -40,9 +49,10 @@ class TdMapper @Inject constructor(private val store: TelegramStore) {
             isPinned = main?.isPinned == true,
             isMuted = c.notificationSettings?.muteFor?.let { it > 0 } == true,
             activity = activity(c.id),
-            avatarFileId = c.photo?.small?.id,
+            avatarFileId = if (saved) null else c.photo?.small?.id,
             isVerified = isVerified(c),
             isBot = (c.type as? TdApi.ChatTypePrivate)?.let { store.user(it.userId)?.type is TdApi.UserTypeBot } == true,
+            isSavedMessages = saved,
             lastMessageStatus = c.lastMessage?.takeIf { it.isOutgoing }?.let { m ->
                 when {
                     m.sendingState is TdApi.MessageSendingStatePending -> DeliveryStatus.Sending
@@ -154,8 +164,34 @@ class TdMapper @Inject constructor(private val store: TelegramStore) {
             is TdApi.MessagePhoto -> photo(c) ?: MessageContent.Unsupported(preview(c))
             is TdApi.MessageVideo -> video(c)
             is TdApi.MessageDocument -> document(c)
+            is TdApi.MessageCall -> call(c)
+            is TdApi.MessageLocation -> MessageContent.Location(
+                latitude = c.location.latitude,
+                longitude = c.location.longitude,
+            )
+            is TdApi.MessageVenue -> MessageContent.Location(
+                latitude = c.venue.location.latitude,
+                longitude = c.venue.location.longitude,
+                title = c.venue.title.takeIf { it.isNotBlank() },
+                address = c.venue.address.takeIf { it.isNotBlank() },
+            )
             else -> MessageContent.Unsupported(preview(c))
         }
+
+    private fun call(c: TdApi.MessageCall): MessageContent.Call {
+        val reason = when (c.discardReason) {
+            is TdApi.CallDiscardReasonMissed -> CallEndReason.Missed
+            is TdApi.CallDiscardReasonDeclined -> CallEndReason.Declined
+            is TdApi.CallDiscardReasonDisconnected -> CallEndReason.Disconnected
+            is TdApi.CallDiscardReasonUpgradeToGroupCall -> CallEndReason.UpgradedToGroup
+            else -> CallEndReason.Completed
+        }
+        return MessageContent.Call(
+            isVideo = c.isVideo,
+            reason = reason,
+            durationSeconds = c.duration.coerceAtLeast(0),
+        )
+    }
 
     /** Picks the largest size up to ~1280px: sharp enough for a bubble without downloading the original. */
     private fun photo(c: TdApi.MessagePhoto): MessageContent.Photo? {
@@ -277,10 +313,24 @@ class TdMapper @Inject constructor(private val store: TelegramStore) {
         is TdApi.MessageVoiceNote -> labelled("Voice message", c.caption.text)
         is TdApi.MessageVideoNote -> "Video message"
         is TdApi.MessageSticker -> "${c.sticker.emoji} Sticker".trim()
-        is TdApi.MessageLocation, is TdApi.MessageVenue -> "Location"
+        is TdApi.MessageLocation -> "Location"
+        is TdApi.MessageVenue -> c.venue.title.takeIf { it.isNotBlank() }?.let { "Location · $it" } ?: "Location"
         is TdApi.MessageContact -> "Contact"
         is TdApi.MessagePoll -> "Poll"
-        is TdApi.MessageCall -> "Call"
+        is TdApi.MessageCall -> {
+            val base = when (c.discardReason) {
+                is TdApi.CallDiscardReasonMissed -> if (c.isVideo) "Missed video call" else "Missed call"
+                is TdApi.CallDiscardReasonDeclined -> if (c.isVideo) "Declined video call" else "Declined call"
+                is TdApi.CallDiscardReasonUpgradeToGroupCall -> if (c.isVideo) "Group video call" else "Group call"
+                else -> if (c.isVideo) "Video call" else "Voice call"
+            }
+            val dur = formatCallDuration(c.duration)
+            if (dur.isNotEmpty() && c.discardReason !is TdApi.CallDiscardReasonMissed && c.discardReason !is TdApi.CallDiscardReasonDeclined) {
+                "$base · $dur"
+            } else {
+                base
+            }
+        }
         is TdApi.MessageChatSetMessageAutoDeleteTime ->
             if (c.messageAutoDeleteTime <= 0) "Auto-delete timer disabled"
             else "Self-destruct timer: ${formatAutoDeleteDuration(c.messageAutoDeleteTime)}"

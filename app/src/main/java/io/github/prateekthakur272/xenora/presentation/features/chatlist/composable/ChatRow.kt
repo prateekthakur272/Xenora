@@ -60,7 +60,7 @@ internal fun ChatRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box {
-            Avatar(chat.avatarFileId, chat.title, 56.dp)
+            Avatar(chat.avatarFileId, chat.title, 56.dp, isSavedMessages = chat.isSavedMessages)
             if (checked) {
                 Surface(
                     Modifier.align(Alignment.BottomEnd).size(22.dp), shape = CircleShape, color = colors.primary, contentColor = colors.onPrimary,

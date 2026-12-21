@@ -105,6 +105,8 @@ fun formatAutoDeleteDuration(seconds: Int): String = when {
     else -> "${seconds / 86_400}d"
 }
 
+const val SAVED_MESSAGES_TITLE = "Saved Messages"
+
 data class Chat(
     val id: Long,
     val title: String,
@@ -130,6 +132,8 @@ data class Chat(
     val canDeleteForEveryone: Boolean = false,
     /** Populated when [kind] is [ChatKind.Secret]. */
     val secretChat: SecretChatDetails? = null,
+    /** True for the signed-in user's own private chat ("Saved Messages"). */
+    val isSavedMessages: Boolean = false,
 ) {
     val initial: String get() = title.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?"
 }

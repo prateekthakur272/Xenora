@@ -1,9 +1,11 @@
 package io.github.prateekthakur272.xenora.presentation.features.profile.state
 
 import androidx.compose.runtime.Stable
+import io.github.prateekthakur272.xenora.domain.model.Message
 import io.github.prateekthakur272.xenora.domain.model.ProfileEdit
 import io.github.prateekthakur272.xenora.domain.model.ReportStep
 import io.github.prateekthakur272.xenora.domain.model.SecretChatDetails
+import io.github.prateekthakur272.xenora.domain.model.SharedMediaFilter
 import io.github.prateekthakur272.xenora.domain.model.UserProfile
 import io.github.prateekthakur272.xenora.domain.model.UsernameAvailability
 
@@ -35,6 +37,10 @@ data class UserProfileUiState(
     val report: ReportStep? = null,
     /** True while a block, delete or report request is running. */
     val working: Boolean = false,
+    val selectedMediaTab: SharedMediaFilter = SharedMediaFilter.Media,
+    val sharedMedia: Map<SharedMediaFilter, List<Message>> = emptyMap(),
+    val sharedMediaLoading: Set<SharedMediaFilter> = emptySet(),
+    val sharedMediaHasMore: Set<SharedMediaFilter> = emptySet(),
 )
 
 data class MyProfileUiState(
@@ -77,6 +83,8 @@ class UserProfileActions(
     val onDismissReport: () -> Unit = {},
     val onDismissNotice: () -> Unit = {},
     val onDismissError: () -> Unit = {},
+    val onSelectMediaTab: (SharedMediaFilter) -> Unit = {},
+    val onLoadMoreMedia: () -> Unit = {},
 )
 
 @Stable

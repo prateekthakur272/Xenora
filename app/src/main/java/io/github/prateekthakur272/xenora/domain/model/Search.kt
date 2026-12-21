@@ -11,4 +11,5 @@ data class MessageHit(
     val text: String,
     /** Unix seconds. */
     val date: Int,
+    val isSavedMessages: Boolean = false,
 )

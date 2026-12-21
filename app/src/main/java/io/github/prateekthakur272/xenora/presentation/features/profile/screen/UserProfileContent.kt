@@ -27,6 +27,8 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import io.github.prateekthakur272.xenora.domain.model.Message
+import io.github.prateekthakur272.xenora.domain.model.MessageContent
 import io.github.prateekthakur272.xenora.domain.model.SecretChatStage
 import io.github.prateekthakur272.xenora.domain.model.UserStatus
 import io.github.prateekthakur272.xenora.domain.model.formatAutoDeleteDuration
@@ -48,6 +50,7 @@ import io.github.prateekthakur272.xenora.presentation.features.profile.composabl
 import io.github.prateekthakur272.xenora.presentation.features.profile.composable.ProfileInfo
 import io.github.prateekthakur272.xenora.presentation.features.profile.composable.ProfileInfoCard
 import io.github.prateekthakur272.xenora.presentation.features.profile.composable.ReportDialog
+import io.github.prateekthakur272.xenora.presentation.features.profile.composable.SharedMediaSection
 import io.github.prateekthakur272.xenora.presentation.features.profile.state.ProfileConfirm
 import io.github.prateekthakur272.xenora.presentation.features.profile.state.UserProfileActions
 import io.github.prateekthakur272.xenora.presentation.features.profile.state.UserProfileUiState
@@ -58,7 +61,10 @@ import io.github.prateekthakur272.xenora.presentation.features.settings.composab
 import io.github.prateekthakur272.xenora.presentation.features.settings.composable.SettingsSectionDivider
 import io.github.prateekthakur272.xenora.presentation.features.settings.composable.SettingsSectionLabel
 import io.github.prateekthakur272.xenora.presentation.media.FullScreenImageViewer
+import io.github.prateekthakur272.xenora.presentation.media.FullScreenMediaViewer
+import io.github.prateekthakur272.xenora.presentation.media.FullScreenPdfViewer
 import io.github.prateekthakur272.xenora.presentation.media.ImageViewerItem
+import io.github.prateekthakur272.xenora.presentation.media.MediaViewerItem
 
 /**
  * Minimalist Instagram-style profile for another user; when opened from a Secret Chat,
@@ -70,6 +76,8 @@ fun UserProfileContent(ui: UserProfileUiState, actions: UserProfileActions, modi
     val secret = ui.secretChat
     var menu by remember { mutableStateOf(false) }
     var viewingAvatar by remember { mutableStateOf(false) }
+    var viewerMedia by remember { mutableStateOf<Pair<List<MediaViewerItem>, Int>?>(null) }
+    var viewerPdf by remember { mutableStateOf<Message?>(null) }
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
     val canStartSecret = profile != null && !profile.isSelf && !profile.isBot && secret == null
@@ -301,6 +309,21 @@ fun UserProfileContent(ui: UserProfileUiState, actions: UserProfileActions, modi
                     ProfileInfoCard(details)
                 }
 
+                if (secret == null) {
+                    SettingsSectionDivider()
+                    SharedMediaSection(
+                        selectedTab = ui.selectedMediaTab,
+                        items = ui.sharedMedia[ui.selectedMediaTab].orEmpty(),
+                        loading = ui.selectedMediaTab in ui.sharedMediaLoading,
+                        hasMore = ui.selectedMediaTab in ui.sharedMediaHasMore,
+                        onSelectTab = actions.onSelectMediaTab,
+                        onLoadMore = actions.onLoadMoreMedia,
+                        onOpenMediaGallery = { gallery, startIdx -> viewerMedia = gallery to startIdx },
+                        onOpenPdf = { msg -> viewerPdf = msg },
+                        chatTitle = profile.fullName,
+                    )
+                }
+
                 Spacer(Modifier.navigationBarsPadding().height(16.dp))
             }
         }
@@ -361,6 +384,26 @@ fun UserProfileContent(ui: UserProfileUiState, actions: UserProfileActions, modi
             ),
             onDismiss = { viewingAvatar = false },
         )
+    }
+
+    viewerMedia?.let { (gallery, startIdx) ->
+        FullScreenMediaViewer(
+            items = gallery,
+            initialIndex = startIdx,
+            onDismiss = { viewerMedia = null },
+        )
+    }
+
+    viewerPdf?.let { msg ->
+        val d = msg.content as? MessageContent.Document
+        if (d != null) {
+            FullScreenPdfViewer(
+                fileId = d.fileId,
+                fileName = d.fileName,
+                title = if (msg.isOutgoing) "You" else msg.senderName ?: profile?.fullName,
+                onDismiss = { viewerPdf = null },
+            )
+        }
     }
 
     ui.error?.let { err ->

@@ -39,6 +39,8 @@ fun UserProfileScreen(onBack: () -> Unit, onOpenChat: (chatId: Long) -> Unit, vi
             onDismissReport = viewModel::dismissReport,
             onDismissNotice = viewModel::dismissNotice,
             onDismissError = viewModel::dismissError,
+            onSelectMediaTab = viewModel::selectMediaTab,
+            onLoadMoreMedia = viewModel::loadMoreMedia,
         )
     }
     UserProfileContent(ui, actions)

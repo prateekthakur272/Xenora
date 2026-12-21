@@ -6,6 +6,7 @@ import io.github.prateekthakur272.xenora.data.telegram.TelegramClient
 import io.github.prateekthakur272.xenora.data.telegram.request
 import io.github.prateekthakur272.xenora.domain.model.Chat
 import io.github.prateekthakur272.xenora.domain.model.MessageHit
+import io.github.prateekthakur272.xenora.domain.model.SAVED_MESSAGES_TITLE
 import io.github.prateekthakur272.xenora.domain.model.UserProfile
 import io.github.prateekthakur272.xenora.domain.repository.SearchRepository
 import org.drinkless.tdlib.TdApi
@@ -38,12 +39,14 @@ class SearchRepositoryImpl @Inject constructor(
     override suspend fun searchMessages(query: String): List<MessageHit> =
         client.request(TdApi.SearchMessages(null, query, "", MESSAGE_LIMIT, null, null, 0, 0)).messages.toList().map { m ->
             val chat = chat(m.chatId)
+            val saved = chat != null && mapper.isSavedMessages(chat)
             val mapped = mapper.message(m)
             MessageHit(
                 chatId = m.chatId,
                 messageId = m.id,
-                chatTitle = chat?.title.orEmpty(),
-                chatAvatarFileId = chat?.photo?.small?.id,
+                chatTitle = if (saved) SAVED_MESSAGES_TITLE else chat?.title.orEmpty(),
+                chatAvatarFileId = if (saved) null else chat?.photo?.small?.id,
+                isSavedMessages = saved,
                 // Your own messages say "You"; in groups the author's name tells you who said it.
                 senderName = if (m.isOutgoing) "You" else mapped.senderName,
                 text = mapper.preview(m.content),

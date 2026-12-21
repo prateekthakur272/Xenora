@@ -7,7 +7,10 @@ import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.prateekthakur272.xenora.domain.model.AppException
 import io.github.prateekthakur272.xenora.domain.usecase.CloseSecretChat
+import io.github.prateekthakur272.xenora.domain.model.Message
 import io.github.prateekthakur272.xenora.domain.model.ReportStep
+import io.github.prateekthakur272.xenora.domain.model.SharedMediaFilter
+import io.github.prateekthakur272.xenora.domain.usecase.LoadSharedMedia
 import io.github.prateekthakur272.xenora.domain.usecase.ManageAppSettings
 import io.github.prateekthakur272.xenora.domain.usecase.ManageChat
 import io.github.prateekthakur272.xenora.domain.usecase.ObserveUserBlocked
@@ -49,6 +52,7 @@ class UserProfileViewModel @Inject constructor(
     private val removeContact: RemoveContact,
     private val manageChat: ManageChat,
     private val reportUser: ReportUser,
+    private val loadSharedMedia: LoadSharedMedia,
 ) : ViewModel() {
     private val route = savedStateHandle.toRoute<Destination.UserProfile>()
     val userId: Long = route.userId
@@ -67,6 +71,10 @@ class UserProfileViewModel @Inject constructor(
         val confirm: ProfileConfirm? = null,
         val report: ReportStep? = null,
         val working: Boolean = false,
+        val selectedMediaTab: SharedMediaFilter = SharedMediaFilter.Media,
+        val sharedMedia: Map<SharedMediaFilter, List<Message>> = emptyMap(),
+        val sharedMediaLoading: Set<SharedMediaFilter> = emptySet(),
+        val sharedMediaHasMore: Set<SharedMediaFilter> = emptySet(),
     )
     private val local = MutableStateFlow(Local())
 
@@ -96,10 +104,54 @@ class UserProfileViewModel @Inject constructor(
             confirm = l.confirm,
             report = l.report,
             working = l.working,
+            selectedMediaTab = l.selectedMediaTab,
+            sharedMedia = l.sharedMedia,
+            sharedMediaLoading = l.sharedMediaLoading,
+            sharedMediaHasMore = l.sharedMediaHasMore,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UserProfileUiState())
 
-    init { viewModelScope.launch { delay(8_000); gaveUp.value = true } }
+    init {
+        viewModelScope.launch { delay(8_000); gaveUp.value = true }
+        loadMediaPage(SharedMediaFilter.Media, reset = true)
+    }
+
+    fun selectMediaTab(tab: SharedMediaFilter) {
+        local.update { it.copy(selectedMediaTab = tab) }
+        val cur = local.value
+        if (tab !in cur.sharedMedia && tab !in cur.sharedMediaLoading) {
+            loadMediaPage(tab, reset = true)
+        }
+    }
+
+    fun loadMoreMedia() {
+        val tab = local.value.selectedMediaTab
+        if (tab in local.value.sharedMediaLoading || tab !in local.value.sharedMediaHasMore) return
+        loadMediaPage(tab, reset = false)
+    }
+
+    private fun loadMediaPage(tab: SharedMediaFilter, reset: Boolean) {
+        if (state.value.secretChat != null) return
+        val existing = if (reset) emptyList() else local.value.sharedMedia[tab].orEmpty()
+        val fromId = if (reset) 0L else existing.lastOrNull()?.id ?: 0L
+        local.update { it.copy(sharedMediaLoading = it.sharedMediaLoading + tab) }
+        viewModelScope.launch {
+            val page = try {
+                loadSharedMedia(targetChatId, tab, fromMessageId = fromId, limit = SHARED_MEDIA_PAGE_SIZE)
+            } catch (_: Exception) {
+                emptyList()
+            }
+            val merged = (existing + page).distinctBy { it.id }
+            val hasMore = page.size >= SHARED_MEDIA_PAGE_SIZE
+            local.update {
+                it.copy(
+                    sharedMedia = it.sharedMedia + (tab to merged),
+                    sharedMediaLoading = it.sharedMediaLoading - tab,
+                    sharedMediaHasMore = if (hasMore) it.sharedMediaHasMore + tab else it.sharedMediaHasMore - tab,
+                )
+            }
+        }
+    }
 
     fun dismissError() = local.update { it.copy(error = null) }
     fun dismissNotice() = local.update { it.copy(notice = null) }
@@ -249,5 +301,9 @@ class UserProfileViewModel @Inject constructor(
                 local.update { it.copy(opening = false, error = e.message ?: fallbackError) }
             }
         }
+    }
+
+    private companion object {
+        const val SHARED_MEDIA_PAGE_SIZE = 30
     }
 }

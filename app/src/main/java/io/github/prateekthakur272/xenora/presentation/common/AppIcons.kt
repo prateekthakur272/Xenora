@@ -46,6 +46,7 @@ internal object AppIcons {
     val MarkRead: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_action_mark_read)
     val MarkUnread: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_action_mark_unread)
     val Pin: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_action_pin)
+    val Bookmark: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_action_bookmark)
     val Info: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_action_info)
     val Star: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_action_star)
 

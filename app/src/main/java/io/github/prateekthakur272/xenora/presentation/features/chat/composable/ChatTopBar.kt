@@ -101,7 +101,7 @@ internal fun ChatTopBar(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    chat?.let { Avatar(it.avatarFileId, it.title, 40.dp) }
+                    chat?.let { Avatar(it.avatarFileId, it.title, 40.dp, isSavedMessages = it.isSavedMessages) }
                     Column(Modifier.weight(1f, fill = false)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                             if (chat?.kind == ChatKind.Secret) {

@@ -98,8 +98,90 @@ sealed interface MessageContent {
             get() = mimeType.equals("application/pdf", ignoreCase = true) ||
                 fileName.endsWith(".pdf", ignoreCase = true)
     }
+    /** Outcome of a Telegram voice or video call message. */
+    data class Call(
+        val isVideo: Boolean,
+        val reason: CallEndReason,
+        val durationSeconds: Int,
+    ) : MessageContent {
+        fun title(isOutgoing: Boolean): String = when (reason) {
+            CallEndReason.Missed -> when {
+                isOutgoing && isVideo -> "Cancelled video call"
+                isOutgoing -> "Cancelled call"
+                isVideo -> "Missed video call"
+                else -> "Missed call"
+            }
+            CallEndReason.Declined -> if (isVideo) "Declined video call" else "Declined call"
+            CallEndReason.UpgradedToGroup -> if (isVideo) "Group video call" else "Group call"
+            CallEndReason.Completed, CallEndReason.Disconnected -> when {
+                isOutgoing && isVideo -> "Outgoing video call"
+                isOutgoing -> "Outgoing call"
+                isVideo -> "Incoming video call"
+                else -> "Incoming call"
+            }
+        }
+
+        fun subtitle(isOutgoing: Boolean): String {
+            val arrow = if (isOutgoing) "↗" else "↙"
+            val detail = when (reason) {
+                CallEndReason.Missed -> if (isOutgoing) "No answer" else "Missed"
+                CallEndReason.Declined -> "Declined"
+                CallEndReason.Disconnected -> "Disconnected"
+                CallEndReason.UpgradedToGroup -> "Upgraded to group"
+                CallEndReason.Completed -> formatCallDuration(durationSeconds)
+            }
+            return if (detail.isNotEmpty()) "$arrow $detail" else arrow
+        }
+
+        fun summary(isOutgoing: Boolean): String {
+            val label = title(isOutgoing)
+            val dur = if (reason == CallEndReason.Completed) formatCallDuration(durationSeconds) else ""
+            return if (dur.isNotEmpty()) "$label · $dur" else label
+        }
+    }
+    /** Shared GPS location or named venue message. */
+    data class Location(
+        val latitude: Double,
+        val longitude: Double,
+        val title: String? = null,
+        val address: String? = null,
+    ) : MessageContent {
+        val displayTitle: String
+            get() = title?.takeIf { it.isNotBlank() } ?: "Location"
+
+        val formattedCoordinates: String
+            get() = String.format(java.util.Locale.US, "%.5f, %.5f", latitude, longitude)
+
+        val displaySubtitle: String
+            get() = address?.takeIf { it.isNotBlank() } ?: formattedCoordinates
+
+        val summary: String
+            get() = title?.takeIf { it.isNotBlank() }?.let { "Location · $it" } ?: "Location"
+    }
     /** Anything not rendered yet; [label] is e.g. "Voice message". */
     data class Unsupported(val label: String) : MessageContent
+}
+
+enum class CallEndReason {
+    Completed,
+    Missed,
+    Declined,
+    Disconnected,
+    UpgradedToGroup,
+}
+
+fun formatCallDuration(totalSeconds: Int): String {
+    if (totalSeconds <= 0) return ""
+    val h = totalSeconds / 3600
+    val m = (totalSeconds % 3600) / 60
+    val s = totalSeconds % 60
+    return when {
+        h > 0 && m > 0 -> "${h}h ${m}m"
+        h > 0 -> "${h}h"
+        m > 0 && s > 0 -> "${m}m ${s}s"
+        m > 0 -> "${m}m"
+        else -> "${s}s"
+    }
 }
 
 /** The message this one answers, shown as a quote above the text. */
@@ -118,6 +200,13 @@ data class MessageActions(
 )
 
 enum class DeliveryStatus { Sending, Failed, Sent, Read }
+
+/** Categories shown in the shared media section of a profile. */
+enum class SharedMediaFilter(val label: String) {
+    Media("Media"),
+    Files("Files"),
+    Links("Links"),
+}
 
 data class Message(
     val id: Long,

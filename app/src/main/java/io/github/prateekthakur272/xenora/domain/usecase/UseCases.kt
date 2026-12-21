@@ -3,6 +3,7 @@ package io.github.prateekthakur272.xenora.domain.usecase
 import io.github.prateekthakur272.xenora.domain.model.ChatFilter
 import io.github.prateekthakur272.xenora.domain.model.Message
 import io.github.prateekthakur272.xenora.domain.model.OutgoingAttachment
+import io.github.prateekthakur272.xenora.domain.model.SharedMediaFilter
 import io.github.prateekthakur272.xenora.domain.repository.AuthRepository
 import io.github.prateekthakur272.xenora.domain.repository.ChatRepository
 import io.github.prateekthakur272.xenora.domain.repository.SearchRepository
@@ -44,6 +45,14 @@ class OpenChat @Inject constructor(private val repo: ChatRepository) {
 class GetMessageHistory @Inject constructor(private val repo: MessageRepository) {
     suspend operator fun invoke(chatId: Long, fromMessageId: Long = 0, limit: Int = 40): List<Message> =
         repo.history(chatId, fromMessageId, limit)
+}
+class LoadSharedMedia @Inject constructor(private val repo: MessageRepository) {
+    suspend operator fun invoke(
+        chatId: Long,
+        filter: SharedMediaFilter,
+        fromMessageId: Long = 0L,
+        limit: Int = 30,
+    ): List<Message> = repo.sharedMedia(chatId, filter, fromMessageId, limit)
 }
 class ObserveMessageUpdates @Inject constructor(private val repo: MessageRepository) { operator fun invoke(chatId: Long) = repo.observeUpdates(chatId) }
 

@@ -1,6 +1,10 @@
 package io.github.prateekthakur272.xenora.presentation.features.chat.composable
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.util.Patterns
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -50,6 +54,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
@@ -69,6 +74,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import io.github.prateekthakur272.xenora.domain.model.CallEndReason
 import io.github.prateekthakur272.xenora.domain.model.Message
 import io.github.prateekthakur272.xenora.domain.model.MessageContent
 import io.github.prateekthakur272.xenora.domain.model.UrlPreview
@@ -152,6 +158,8 @@ internal fun MessageBubble(
     val photo = message.content as? MessageContent.Photo
     val video = message.content as? MessageContent.Video
     val document = message.content as? MessageContent.Document
+    val call = message.content as? MessageContent.Call
+    val location = message.content as? MessageContent.Location
     val isVisualMedia = photo != null || video != null
     val rowBg by animateColorAsState(
         targetValue = when {
@@ -236,6 +244,22 @@ internal fun MessageBubble(
                             onLongPress = onLongPress,
                             onDoubleClick = handleDoubleClick,
                             onOpenDocument = onOpenDocument,
+                        )
+                        call != null -> CallBody(
+                            message = message,
+                            call = call,
+                            style = style,
+                            showSender = !outgoing && !item.groupedWithOlder,
+                        )
+                        location != null -> LocationBody(
+                            message = message,
+                            location = location,
+                            style = style,
+                            showSender = !outgoing && !item.groupedWithOlder,
+                            selecting = selecting,
+                            onSelectClick = onClick,
+                            onLongPress = onLongPress,
+                            onDoubleClick = handleDoubleClick,
                         )
                         else -> TextBody(
                             message = message,
@@ -334,7 +358,161 @@ private fun TextBody(
                 }
             }
             is MessageContent.Unsupported -> TextWithMeta("[${c.label}]", message, style, italic = true)
-            is MessageContent.Photo, is MessageContent.Video, is MessageContent.Document -> Unit
+            is MessageContent.Photo, is MessageContent.Video, is MessageContent.Document, is MessageContent.Call, is MessageContent.Location -> Unit
+        }
+    }
+}
+
+internal fun buildGeoUri(latitude: Double, longitude: Double, label: String? = null): String {
+    val cleanLabel = label?.takeIf { it.isNotBlank() } ?: "Location"
+    return "geo:$latitude,$longitude?q=$latitude,$longitude(${Uri.encode(cleanLabel)})"
+}
+
+private fun openLocationInMaps(context: Context, location: MessageContent.Location) {
+    val geoIntent = Intent(Intent.ACTION_VIEW, Uri.parse(buildGeoUri(location.latitude, location.longitude, location.title)))
+    val openedGeo = runCatching {
+        context.startActivity(geoIntent)
+        true
+    }.getOrDefault(false)
+    if (openedGeo) return
+
+    val webIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://maps.google.com/?q=${location.latitude},${location.longitude}"))
+    runCatching {
+        context.startActivity(webIntent)
+    }.onFailure {
+        Toast.makeText(context, "Couldn't open maps app", Toast.LENGTH_SHORT).show()
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun LocationBody(
+    message: Message,
+    location: MessageContent.Location,
+    style: BubbleStyle,
+    showSender: Boolean,
+    selecting: Boolean,
+    onSelectClick: () -> Unit,
+    onLongPress: () -> Unit,
+    onDoubleClick: (() -> Unit)?,
+) {
+    val context = LocalContext.current
+    Column(
+        modifier = Modifier
+            .combinedClickable(
+                onClick = { if (selecting) onSelectClick() else openLocationInMaps(context, location) },
+                onLongClick = onLongPress,
+                onDoubleClick = onDoubleClick,
+            )
+            .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 8.dp),
+    ) {
+        if (showSender) message.senderName?.let {
+            Text(it, color = style.accent, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(vertical = 2.dp),
+        ) {
+            Surface(
+                modifier = Modifier.size(40.dp),
+                shape = CircleShape,
+                color = style.quoteBackground,
+                contentColor = style.accent,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(AppIcons.Location, contentDescription = null, modifier = Modifier.size(20.dp))
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = location.displayTitle,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = style.content,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = location.displaySubtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = style.meta,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.padding(top = 2.dp),
+                ) {
+                    Text(
+                        text = "Open in Maps",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = style.accent,
+                    )
+                    MessageMeta(message, style.meta)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CallBody(
+    message: Message,
+    call: MessageContent.Call,
+    style: BubbleStyle,
+    showSender: Boolean,
+) {
+    val outgoing = message.isOutgoing
+    val isMissedOrDeclined = !outgoing && (call.reason == CallEndReason.Missed || call.reason == CallEndReason.Declined)
+    val badgeBg = if (isMissedOrDeclined) MaterialTheme.colorScheme.error.copy(alpha = 0.14f) else style.quoteBackground
+    val badgeTint = if (isMissedOrDeclined) MaterialTheme.colorScheme.error else style.accent
+    val subtitleColor = if (isMissedOrDeclined) MaterialTheme.colorScheme.error else style.meta
+    val icon = if (call.isVideo) AppIcons.Video else AppIcons.Phone
+
+    Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 8.dp)) {
+        if (showSender) message.senderName?.let {
+            Text(it, color = style.accent, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(vertical = 2.dp),
+        ) {
+            Surface(
+                modifier = Modifier.size(40.dp),
+                shape = CircleShape,
+                color = badgeBg,
+                contentColor = badgeTint,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = call.title(outgoing),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = style.content,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        text = call.subtitle(outgoing),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = subtitleColor,
+                        maxLines = 1,
+                    )
+                    MessageMeta(message, style.meta)
+                }
+            }
         }
     }
 }

@@ -9,5 +9,7 @@ internal fun previewOf(m: Message): String = when (val c = m.content) {
     is MessageContent.Photo -> c.caption.ifBlank { "Photo" }
     is MessageContent.Video -> c.caption.ifBlank { "Video" }
     is MessageContent.Document -> c.caption.ifBlank { if (c.isPdf) "PDF · ${c.fileName}" else c.fileName }
+    is MessageContent.Call -> c.summary(m.isOutgoing)
+    is MessageContent.Location -> c.summary
     is MessageContent.Unsupported -> c.label
 }
