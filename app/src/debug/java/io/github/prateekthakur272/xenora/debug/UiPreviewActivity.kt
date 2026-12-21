@@ -43,6 +43,12 @@ import io.github.prateekthakur272.xenora.presentation.features.chatlist.state.Ch
 import io.github.prateekthakur272.xenora.presentation.features.chatlist.state.ChatListUiState
 import io.github.prateekthakur272.xenora.presentation.features.chatlist.state.categorize
 import io.github.prateekthakur272.xenora.presentation.features.chatlist.state.summarizeArchive
+import io.github.prateekthakur272.xenora.domain.model.CallEndReason
+import io.github.prateekthakur272.xenora.domain.model.CallRecord
+import io.github.prateekthakur272.xenora.presentation.features.calls.screen.CallsContent
+import io.github.prateekthakur272.xenora.presentation.features.calls.state.CallsActions
+import io.github.prateekthakur272.xenora.presentation.features.calls.state.CallsFilter
+import io.github.prateekthakur272.xenora.presentation.features.calls.state.CallsUiState
 import io.github.prateekthakur272.xenora.presentation.features.contacts.screen.ContactsContent
 import io.github.prateekthakur272.xenora.presentation.features.contacts.state.ContactsActions
 import io.github.prateekthakur272.xenora.presentation.features.contacts.state.ContactsUiState
@@ -53,6 +59,7 @@ import io.github.prateekthakur272.xenora.presentation.features.profile.state.MyP
 import io.github.prateekthakur272.xenora.presentation.features.profile.state.UserProfileActions
 import io.github.prateekthakur272.xenora.presentation.features.profile.state.UserProfileUiState
 import io.github.prateekthakur272.xenora.presentation.features.settings.screen.SettingsContent
+import io.github.prateekthakur272.xenora.presentation.features.settings.screen.SettingsRows
 import io.github.prateekthakur272.xenora.presentation.features.settings.state.SettingsActions
 import io.github.prateekthakur272.xenora.presentation.features.settings.state.SettingsUiState
 import io.github.prateekthakur272.xenora.presentation.navigation.LocalNavBarInset
@@ -148,7 +155,22 @@ class UiPreviewActivity : ComponentActivity() {
                     "settings" -> WithBar(MainTab.Profile) { SettingsContent(SettingsUiState(), SettingsActions()) }
                     "profile" -> UserProfileContent(UserProfileUiState(profile = aarav, loading = false), UserProfileActions())
                     "profile-bot" -> UserProfileContent(UserProfileUiState(profile = botProfile, loading = false), UserProfileActions())
-                    "me" -> WithBar(MainTab.Profile) { MyProfileContent(MyProfileUiState(profile = meProfile, loading = false, confirmLogout = menu), MyProfileActions()) }
+                    "me" -> WithBar(MainTab.Profile) {
+                        MyProfileContent(MyProfileUiState(profile = meProfile, loading = false, confirmLogout = menu), MyProfileActions()) {
+                            SettingsRows("System", null, SettingsActions())
+                        }
+                    }
+                    "calls", "calls-missed" -> WithBar(MainTab.Calls) {
+                        val missedOnly = screen == "calls-missed"
+                        CallsContent(
+                            CallsUiState(
+                                calls = if (missedOnly) sampleCalls.filter { it.isMissed } else sampleCalls,
+                                filter = if (missedOnly) CallsFilter.Missed else CallsFilter.All,
+                                loading = false,
+                            ),
+                            CallsActions(),
+                        )
+                    }
                     "me-edit" -> MyProfileContent(MyProfileUiState(profile = meProfile, loading = false, editing = true, error = if (reply) "That username is already taken." else null), MyProfileActions())
                     "loading" -> ChatContent(ChatUiState(chat = privateChat, loading = true), ChatActions())
                     "empty" -> ChatContent(ChatUiState(chat = privateChat, loading = false), ChatActions())
@@ -183,6 +205,18 @@ private val aarav = UserProfile(
     null, UserStatus.Offline(ago(95)), isContact = true, commonGroups = 2,
 )
 private val botProfile = UserProfile(8, "BotFather", "", "BotFather", null, "BotFather is the one bot to rule them all. Use it to create new bot accounts and manage your existing bots.", null, UserStatus.LongAgo, isVerified = true, isBot = true)
+private fun sampleCall(id: Long, name: String, outgoing: Boolean, video: Boolean, reason: CallEndReason, seconds: Int, minutesAgo: Int) =
+    CallRecord(id, id, name, null, outgoing, MessageContent.Call(video, reason, seconds), ago(minutesAgo))
+
+private val sampleCalls = listOf(
+    sampleCall(1, "Aarav Sharma", false, false, CallEndReason.Missed, 0, 12),
+    sampleCall(2, "Anchal", true, true, CallEndReason.Completed, 754, 95),
+    sampleCall(3, "Abhishek Dinkar", false, false, CallEndReason.Completed, 185, 60 * 7),
+    sampleCall(4, "Ajay Chouhan", true, false, CallEndReason.Missed, 0, 60 * 26),
+    sampleCall(5, "Aarav Sharma", false, true, CallEndReason.Missed, 0, 60 * 50),
+    sampleCall(6, "Anchal", false, false, CallEndReason.Declined, 0, 60 * 74),
+)
+
 private val meProfile = UserProfile(99, "Prateek", "Thakur", null, "+91 90000 12345", null, null, UserStatus.Online, isSelf = true)
 
 

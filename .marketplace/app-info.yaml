@@ -1,0 +1,45 @@
+# Xenora — marketplace listing.
+# Read by the marketplace from the default branch of this repo.
+# Modeled on the DevSpace listing (devspace/.marketplace/app-info.yaml).
+
+name: Xenora
+tagline: A free, open-source, ad-free Telegram client for Android with a cleaner, faster UI.
+
+description: |
+  Xenora is a native Android Telegram client built with Kotlin, Jetpack Compose
+  and TDLib. It is free, open source and ad-free, with no Premium upsell dialogs:
+  Premium-only features stay hidden unless your account really has Premium.
+
+  Keep your conversations organised with chat folders, an archive, filters for
+  groups, channels and bots, global search, multi-select, and clear unread and
+  mute indicators. Chat with text, photos, videos and files, reply, edit,
+  forward, pin, delete for everyone, search inside a chat, and share your
+  location or contacts from a single Attach sheet. Secret chats add end-to-end
+  encryption with key verification and auto-delete timers.
+
+  See your voice and video call history in the Calls tab, with All and Missed
+  filters. Your profile and settings live together on one Profile tab: account,
+  appearance (system, light or dark), privacy, notifications and licenses.
+
+  The layout adapts to the screen: one pane on phones, and the chat list beside
+  the conversation on tablets, foldables and desktop windows.
+
+category: Social
+
+# Native Android app (Kotlin, Jetpack Compose).
+supported_os:
+  - android
+
+developer: Prateek Thakur
+website: https://github.com/prateekthakur272/Xenora
+support_url: https://github.com/prateekthakur272/Xenora/issues
+
+tags:
+  - telegram
+  - messaging
+  - chat
+  - open-source
+  - ad-free
+  - android
+  - kotlin
+  - jetpack-compose

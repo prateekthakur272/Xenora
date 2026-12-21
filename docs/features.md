@@ -32,12 +32,18 @@ Received location, contact and music messages currently show as a text placehold
 End-to-end encrypted chats with an encryption-key screen, verification banner when the key is unverified or has changed,
 auto-delete timer, and a close action.
 
-## Profiles and contacts
-Your profile (edit name, username, bio, photo), other users' profiles (shared info, block, report, delete contact),
-and a searchable contact list.
+## Calls
+The Calls tab lists your voice and video call history, newest first, read from Telegram's call messages. Filter with
+All or Missed (the same pill chips as the chat list); older calls load as you scroll. Missed incoming calls are shown
+in red, and tapping a call opens the chat with that person. Starting calls is not supported yet.
 
-## Settings
-Account, appearance (system / light / dark), privacy, notifications, and open-source licenses. Settings are searchable.
+## Profiles and contacts
+Other users' profiles (shared info, block, report, delete contact) and a searchable contact list.
+
+## Profile tab (profile and settings)
+Your own profile (edit name, username, bio, photo) with the settings underneath it on the same page: account,
+appearance (system / light / dark), privacy, notifications, and open-source licenses. Each row opens its own screen
+and Back returns to the Profile tab. There is no separate Settings tab.
 
 ## Adaptive layout
 On narrow windows the chat list and the conversation are separate screens. On wide windows (tablets, foldables,

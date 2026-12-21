@@ -58,7 +58,7 @@ adb shell am start -n io.github.prateekthakur272.xenora/.debug.UiPreviewActivity
 ```
 
 `screen` values: `chat`, `group`, `attach`, `list`, `list-archive`, `list-search`, `list-select`, `tablet`,
-`contacts`, `settings`, `profile`, `me`, `empty`, `loading`. Add `--ez dark true` for the dark theme.
+`contacts`, `calls`, `calls-missed`, `settings`, `profile`, `me` (profile with settings rows), `empty`, `loading`. Add `--ez dark true` for the dark theme.
 Allow a few seconds for the screen to draw before taking a screenshot.
 
 ## Updating screenshots

@@ -17,8 +17,10 @@ that works on phones, foldables and tablets.
   pinning, message links, in-chat search, typing indicators and delivery status.
 - **Attachments**: gallery (photo or video), files, music, current location and contacts, from one Attach sheet.
 - **Secret chats**: end-to-end encrypted chats with key verification and auto-delete timers.
-- **Profiles and contacts**: your profile, other people's profiles, contact list, blocking and reporting.
-- **Settings**: account, appearance (system / light / dark), privacy, notifications and open-source licenses.
+- **Calls**: call history (voice and video, with All / Missed filters); tap a call to open that chat.
+- **Profiles and contacts**: other people's profiles, contact list, blocking and reporting.
+- **Profile tab**: your own profile with settings underneath: account, appearance (system / light / dark), privacy,
+  notifications and open-source licenses.
 - **Adaptive layout**: single-pane on phones, list + conversation side by side on wide screens.
 - **Premium features stay hidden** unless the account really has Premium (see `PremiumGate`).
 
@@ -34,9 +36,13 @@ All screenshots use sample data from the debug-only preview screen, not real acc
 |---|---|---|
 | <img src="docs/screenshots/group.png" width="240"> | <img src="docs/screenshots/contacts.png" width="240"> | <img src="docs/screenshots/profile.png" width="240"> |
 
-| Settings | Me | Dark chat list |
+| Calls | Missed calls | Profile and settings |
 |---|---|---|
-| <img src="docs/screenshots/settings.png" width="240"> | <img src="docs/screenshots/me.png" width="240"> | <img src="docs/screenshots/chats-dark.png" width="240"> |
+| <img src="docs/screenshots/calls.png" width="240"> | <img src="docs/screenshots/calls-missed.png" width="240"> | <img src="docs/screenshots/me.png" width="240"> |
+
+| Dark chat list |
+|---|
+| <img src="docs/screenshots/chats-dark.png" width="240"> |
 
 Wide screens show the list and the conversation together:
 
@@ -88,6 +94,6 @@ publishes it to GitHub Releases ([how](docs/releasing.md)).
 ## License
 
 No license file has been added to the repository yet. Add one (for example MIT or GPL-3.0) before accepting outside
-contributions or redistributing. Third-party libraries are listed in the app under Settings → Licenses.
+contributions or redistributing. Third-party libraries are listed in the app under Profile → Open source licenses.
 
 Xenora is an unofficial client and is not affiliated with Telegram.
