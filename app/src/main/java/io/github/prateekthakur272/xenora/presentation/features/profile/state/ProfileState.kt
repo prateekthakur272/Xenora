@@ -92,7 +92,6 @@ class MyProfileActions(
     val onBack: () -> Unit = {},
     val onEdit: () -> Unit = {},
     val onEditInfo: () -> Unit = {},
-    val onOpenSettings: () -> Unit = {},
     /** A new profile photo, already copied to a file this app owns. */
     val onSetPhoto: (path: String) -> Unit = {},
     val onPhotoFailed: () -> Unit = {},

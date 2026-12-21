@@ -2,6 +2,7 @@ package io.github.prateekthakur272.xenora.presentation.features.settings.screen
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -84,58 +85,64 @@ fun SettingsContent(
                 Column(
                     Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 6.dp),
                 ) {
-                    SettingsSectionLabel("Your account")
-                    SettingsActionRow(
-                        title = "Account",
-                        icon = AppIcons.Contacts,
-                        selected = selectedSection == SettingsSection.Account,
-                        onClick = actions.onOpenAccount,
-                        trailing = { SettingsChevron() },
-                    )
-
-                    SettingsSectionDivider()
-                    SettingsSectionLabel("App & preferences")
-                    SettingsActionRow(
-                        title = "Appearance",
-                        icon = AppIcons.Contrast,
-                        trailingValue = themeLabel,
-                        selected = selectedSection == SettingsSection.Appearance,
-                        onClick = actions.onOpenAppearance,
-                        trailing = { SettingsChevron() },
-                    )
-                    SettingsActionRow(
-                        title = "Privacy & Security",
-                        icon = AppIcons.Lock,
-                        selected = selectedSection == SettingsSection.Privacy,
-                        onClick = actions.onOpenPrivacy,
-                        trailing = { SettingsChevron() },
-                    )
-                    SettingsActionRow(
-                        title = "Notifications",
-                        icon = AppIcons.Bell,
-                        selected = selectedSection == SettingsSection.Notifications,
-                        onClick = actions.onOpenNotifications,
-                        trailing = { SettingsChevron() },
-                    )
-
-                    SettingsSectionDivider()
-                    SettingsSectionLabel("More info")
-                    SettingsActionRow(
-                        title = "Open source licenses",
-                        icon = AppIcons.File,
-                        onClick = actions.onOpenLicenses,
-                        trailing = { SettingsChevron() },
-                    )
-                    SettingsActionRow(
-                        title = "About",
-                        icon = AppIcons.Info,
-                        trailingValue = "v${BuildConfig.VERSION_NAME}",
-                    )
+                    SettingsRows(themeLabel, selectedSection, actions)
                     Spacer(Modifier.height(LocalNavBarInset.current + 12.dp))
                 }
             }
         }
     }
+}
+
+/** The grouped settings rows, shared by the Settings hub and the Profile tab. */
+@Composable
+fun ColumnScope.SettingsRows(themeLabel: String, selectedSection: SettingsSection?, actions: SettingsActions) {
+    SettingsSectionLabel("Your account")
+    SettingsActionRow(
+        title = "Account",
+        icon = AppIcons.Contacts,
+        selected = selectedSection == SettingsSection.Account,
+        onClick = actions.onOpenAccount,
+        trailing = { SettingsChevron() },
+    )
+
+    SettingsSectionDivider()
+    SettingsSectionLabel("App & preferences")
+    SettingsActionRow(
+        title = "Appearance",
+        icon = AppIcons.Contrast,
+        trailingValue = themeLabel,
+        selected = selectedSection == SettingsSection.Appearance,
+        onClick = actions.onOpenAppearance,
+        trailing = { SettingsChevron() },
+    )
+    SettingsActionRow(
+        title = "Privacy & Security",
+        icon = AppIcons.Lock,
+        selected = selectedSection == SettingsSection.Privacy,
+        onClick = actions.onOpenPrivacy,
+        trailing = { SettingsChevron() },
+    )
+    SettingsActionRow(
+        title = "Notifications",
+        icon = AppIcons.Bell,
+        selected = selectedSection == SettingsSection.Notifications,
+        onClick = actions.onOpenNotifications,
+        trailing = { SettingsChevron() },
+    )
+
+    SettingsSectionDivider()
+    SettingsSectionLabel("More info")
+    SettingsActionRow(
+        title = "Open source licenses",
+        icon = AppIcons.File,
+        onClick = actions.onOpenLicenses,
+        trailing = { SettingsChevron() },
+    )
+    SettingsActionRow(
+        title = "About",
+        icon = AppIcons.Info,
+        trailingValue = "v${BuildConfig.VERSION_NAME}",
+    )
 }
 
 @Composable

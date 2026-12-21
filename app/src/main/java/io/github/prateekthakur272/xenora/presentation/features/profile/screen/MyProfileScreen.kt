@@ -7,20 +7,23 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.prateekthakur272.xenora.presentation.features.profile.state.MyProfileActions
 import io.github.prateekthakur272.xenora.presentation.features.profile.viewmodel.MyProfileViewModel
+import io.github.prateekthakur272.xenora.presentation.features.settings.screen.ProfileSettingsList
 
 /** Connects [MyProfileContent] to its ViewModel. */
 @Composable
 fun MyProfileScreen(
-    onOpenSettings: () -> Unit,
-    onEditInfo: () -> Unit = onOpenSettings,
+    onOpenAccount: () -> Unit,
+    onOpenAppearance: () -> Unit,
+    onOpenPrivacy: () -> Unit,
+    onOpenNotifications: () -> Unit,
+    onOpenLicenses: () -> Unit,
     viewModel: MyProfileViewModel = hiltViewModel(),
 ) {
     val ui by viewModel.state.collectAsStateWithLifecycle()
-    val actions = remember(viewModel, onOpenSettings, onEditInfo) {
+    val actions = remember(viewModel, onOpenAccount) {
         MyProfileActions(
             onEdit = viewModel::startEdit,
-            onEditInfo = onEditInfo,
-            onOpenSettings = onOpenSettings,
+            onEditInfo = onOpenAccount,
             onSetPhoto = viewModel::setProfilePhoto,
             onRemovePhoto = viewModel::removeProfilePhoto,
             onPhotoFailed = viewModel::photoFailed,
@@ -38,5 +41,7 @@ fun MyProfileScreen(
             onDismissError = viewModel::dismissError,
         )
     }
-    MyProfileContent(ui, actions)
+    MyProfileContent(ui, actions) {
+        ProfileSettingsList(onOpenAccount, onOpenAppearance, onOpenPrivacy, onOpenNotifications, onOpenLicenses)
+    }
 }

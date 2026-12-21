@@ -6,6 +6,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,7 +52,12 @@ import kotlinx.coroutines.launch
 
 /** Clean own profile: basic details, photo update, and Edit info shortcut to Account Settings. */
 @Composable
-fun MyProfileContent(ui: MyProfileUiState, actions: MyProfileActions, modifier: Modifier = Modifier) {
+fun MyProfileContent(
+    ui: MyProfileUiState,
+    actions: MyProfileActions,
+    modifier: Modifier = Modifier,
+    settings: @Composable ColumnScope.() -> Unit = {},
+) {
     var menu by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
@@ -76,7 +82,6 @@ fun MyProfileContent(ui: MyProfileUiState, actions: MyProfileActions, modifier: 
         title = ui.profile?.username?.let { "@$it" } ?: "Profile",
         modifier = modifier,
         actions = {
-            IconButton(onClick = actions.onOpenSettings) { Icon(AppIcons.Settings, "Settings") }
             Box {
                 IconButton(onClick = { menu = true }) { Icon(AppIcons.More, "More") }
                 AppPopupMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -160,6 +165,9 @@ fun MyProfileContent(ui: MyProfileUiState, actions: MyProfileActions, modifier: 
                 SettingsSectionDivider()
                 ProfileInfoCard(details)
             }
+
+            SettingsSectionDivider()
+            settings()
 
             Spacer(Modifier.height(LocalNavBarInset.current + 12.dp))
         }

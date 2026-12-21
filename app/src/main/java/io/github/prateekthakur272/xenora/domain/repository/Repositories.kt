@@ -12,6 +12,7 @@ import io.github.prateekthakur272.xenora.domain.model.PrivacyRuleSummary
 import io.github.prateekthakur272.xenora.domain.model.PrivacySettingKey
 import io.github.prateekthakur272.xenora.domain.model.SecuritySummary
 import io.github.prateekthakur272.xenora.domain.model.ThemeMode
+import io.github.prateekthakur272.xenora.domain.model.CallPage
 import io.github.prateekthakur272.xenora.domain.model.Chat
 import io.github.prateekthakur272.xenora.domain.model.MessageHit
 import io.github.prateekthakur272.xenora.domain.model.ChatFilter
@@ -206,4 +207,10 @@ interface NotificationSettingsRepository {
     suspend fun setDisablePinned(scope: NotificationScope, disablePinned: Boolean)
     suspend fun setDisableMentions(scope: NotificationScope, disableMentions: Boolean)
     suspend fun resetAllNotifications()
+}
+
+/** The account's voice and video call history, kept by Telegram as call messages. */
+interface CallRepository {
+    /** Newest first. Pass the previous page's [CallPage.nextOffset] to page back; empty for the latest. */
+    suspend fun history(offset: String, limit: Int, onlyMissed: Boolean): CallPage
 }

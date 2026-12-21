@@ -20,8 +20,8 @@ import io.github.prateekthakur272.xenora.presentation.common.AppIcons
 import io.github.prateekthakur272.xenora.presentation.common.greyPageCardColor
 import io.github.prateekthakur272.xenora.presentation.media.Avatar
 
-/** The four top-level places in the signed-in app. */
-enum class MainTab(val label: String) { Chats("Chats"), Contacts("Contacts"), Settings("Settings"), Profile("Profile") }
+/** The top-level places in the signed-in app. */
+enum class MainTab(val label: String) { Chats("Chats"), Contacts("Contacts"), Calls("Calls"), Profile("Profile") }
 
 /** Room the bottom bar takes at the bottom of the screen; scrolling lists add this as bottom padding so nothing hides behind it. */
 val LocalNavBarInset = compositionLocalOf { 0.dp }
@@ -34,7 +34,7 @@ internal val NavBarHeight: Dp = 80.dp
 private fun MainTab.icon(selected: Boolean): ImageVector? = when (this) {
     MainTab.Chats -> if (selected) AppIcons.ChatsSelected else AppIcons.Chats
     MainTab.Contacts -> if (selected) AppIcons.ContactsSelected else AppIcons.Contacts
-    MainTab.Settings -> if (selected) AppIcons.SettingsSelected else AppIcons.Settings
+    MainTab.Calls -> AppIcons.Phone
     MainTab.Profile -> null
 }
 

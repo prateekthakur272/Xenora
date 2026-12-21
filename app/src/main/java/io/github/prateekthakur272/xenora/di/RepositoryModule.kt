@@ -24,6 +24,8 @@ import io.github.prateekthakur272.xenora.domain.repository.NotificationSettingsR
 import io.github.prateekthakur272.xenora.domain.repository.OpenSourceLicenseRepository
 import io.github.prateekthakur272.xenora.domain.repository.PremiumRepository
 import io.github.prateekthakur272.xenora.domain.repository.PrivacySecurityRepository
+import io.github.prateekthakur272.xenora.data.repository.CallRepositoryImpl
+import io.github.prateekthakur272.xenora.domain.repository.CallRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -44,4 +46,5 @@ abstract class RepositoryModule {
     @Binds abstract fun notificationSettings(impl: NotificationSettingsRepositoryImpl): NotificationSettingsRepository
     @Binds abstract fun openSourceLicenses(impl: OpenSourceLicenseRepositoryImpl): OpenSourceLicenseRepository
     @Binds abstract fun premium(impl: PremiumRepositoryImpl): PremiumRepository
+    @Binds abstract fun calls(impl: CallRepositoryImpl): CallRepository
 }

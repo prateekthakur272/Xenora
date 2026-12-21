@@ -73,6 +73,7 @@ import io.github.prateekthakur272.xenora.presentation.features.auth.screen.Regis
 import io.github.prateekthakur272.xenora.presentation.features.auth.screen.TwoStepPasswordScreen
 import io.github.prateekthakur272.xenora.presentation.features.auth.screen.VerificationCodeScreen
 import io.github.prateekthakur272.xenora.presentation.features.auth.viewmodel.AuthViewModel
+import io.github.prateekthakur272.xenora.presentation.features.calls.screen.CallsScreen
 import io.github.prateekthakur272.xenora.presentation.features.chat.screen.ChatScreen
 import io.github.prateekthakur272.xenora.presentation.features.chatlist.screen.ChatListScreen
 import io.github.prateekthakur272.xenora.presentation.features.chatlist.viewmodel.ChatListViewModel
@@ -239,6 +240,7 @@ private fun NavGraphBuilder.mainGraph(nav: NavHostController) {
     navigation<Destination.MainGraph>(startDestination = Destination.ChatsGraph) {
         chatsGraph(nav)
         contactsGraph(nav)
+        callsGraph(nav)
         settingsGraph(nav)
         profileGraph(nav)
     }
@@ -312,14 +314,36 @@ private fun NavGraphBuilder.contactsGraph(nav: NavHostController) {
     }
 }
 
+private fun NavGraphBuilder.callsGraph(nav: NavHostController) {
+    navigation<Destination.CallsGraph>(startDestination = Destination.Calls) {
+        composable<Destination.Calls> {
+            MainShell(barOnPhone = true) {
+                val openChat: (Long) -> Unit = { chatId -> nav.navigate(Destination.Chat(chatId)) { popUpTo<Destination.Chats> { inclusive = false } } }
+                if (isWide()) {
+                    TwoPane(
+                        listWidth = listPaneWidth(LocalConfiguration.current.screenWidthDp),
+                        list = { CallsScreen(onOpenChat = openChat) },
+                        detail = { EmptyState(Illustration.SelectChat, "Your calls", subtitle = "Tap a call to open the chat with that person.") },
+                    )
+                } else {
+                    CallsScreen(onOpenChat = openChat)
+                }
+            }
+        }
+    }
+}
+
 private fun NavGraphBuilder.profileGraph(nav: NavHostController) {
     navigation<Destination.ProfileGraph>(startDestination = Destination.MyProfile) {
         composable<Destination.MyProfile> {
             MainShell(barOnPhone = true) {
                 SidePane("Profile") {
                     MyProfileScreen(
-                        onOpenSettings = { nav.navigateToTab(MainTab.Settings) },
-                        onEditInfo = { nav.navigate(Destination.AccountSettings) { launchSingleTop = true } },
+                        onOpenAccount = { nav.navigate(Destination.AccountSettings) { launchSingleTop = true } },
+                        onOpenAppearance = { nav.navigate(Destination.AppearanceSettings) { launchSingleTop = true } },
+                        onOpenPrivacy = { nav.navigate(Destination.PrivacySettings) { launchSingleTop = true } },
+                        onOpenNotifications = { nav.navigate(Destination.NotificationSettings) { launchSingleTop = true } },
+                        onOpenLicenses = { nav.navigate(Destination.Licenses) { launchSingleTop = true } },
                     )
                 }
             }
@@ -389,14 +413,14 @@ private fun listPaneWidth(widthDp: Int) = when {
 private fun MainTab.graph(): Destination = when (this) {
     MainTab.Chats -> Destination.ChatsGraph
     MainTab.Contacts -> Destination.ContactsGraph
-    MainTab.Settings -> Destination.SettingsGraph
+    MainTab.Calls -> Destination.CallsGraph
     MainTab.Profile -> Destination.ProfileGraph
 }
 
 private fun MainTab.startDestination(): Destination = when (this) {
     MainTab.Chats -> Destination.Chats
     MainTab.Contacts -> Destination.Contacts
-    MainTab.Settings -> Destination.Settings
+    MainTab.Calls -> Destination.Calls
     MainTab.Profile -> Destination.MyProfile
 }
 
@@ -426,10 +450,12 @@ private fun NavDestination?.bottomBarSpec(): BottomBarSpec? = when {
     this == null || !isMain() -> null
     hasRoute<Destination.Chats>() -> BottomBarSpec(MainTab.Chats, barOnPhone = true)
     hasRoute<Destination.Contacts>() -> BottomBarSpec(MainTab.Contacts, barOnPhone = true)
-    hasRoute<Destination.Settings>() -> BottomBarSpec(MainTab.Settings, barOnPhone = true)
+    hasRoute<Destination.Calls>() -> BottomBarSpec(MainTab.Calls, barOnPhone = true)
+    hasRoute<Destination.Settings>() -> BottomBarSpec(MainTab.Profile, barOnPhone = true)
     hasRoute<Destination.MyProfile>() -> BottomBarSpec(MainTab.Profile, barOnPhone = true)
     hierarchy.any { it.hasRoute<Destination.ContactsGraph>() } -> BottomBarSpec(MainTab.Contacts, barOnPhone = false)
-    hierarchy.any { it.hasRoute<Destination.SettingsGraph>() } -> BottomBarSpec(MainTab.Settings, barOnPhone = false)
+    hierarchy.any { it.hasRoute<Destination.CallsGraph>() } -> BottomBarSpec(MainTab.Calls, barOnPhone = false)
+    hierarchy.any { it.hasRoute<Destination.SettingsGraph>() } -> BottomBarSpec(MainTab.Profile, barOnPhone = false)
     hierarchy.any { it.hasRoute<Destination.ProfileGraph>() } -> BottomBarSpec(MainTab.Profile, barOnPhone = false)
     else -> BottomBarSpec(MainTab.Chats, barOnPhone = false)
 }

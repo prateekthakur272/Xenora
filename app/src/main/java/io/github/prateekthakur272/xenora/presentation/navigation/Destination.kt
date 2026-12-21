@@ -22,6 +22,7 @@ sealed interface Destination {
     /** Bottom-navigation tab sub-graphs inside [MainGraph]. */
     @Serializable data object ChatsGraph : Destination
     @Serializable data object ContactsGraph : Destination
+    @Serializable data object CallsGraph : Destination
     /** Settings hub and all its sub-screens (Account, Appearance, Privacy & Security, Notifications, Licenses). */
     @Serializable data object SettingsGraph : Destination
     @Serializable data object ProfileGraph : Destination
@@ -45,6 +46,9 @@ sealed interface Destination {
 
     /** The user's contacts, to start a chat with one. */
     @Serializable data object Contacts : Destination
+
+    /** Call history: voice and video calls, newest first. */
+    @Serializable data object Calls : Destination
 
     /** Global search: chats, contacts and messages. */
     @Serializable data object Search : Destination

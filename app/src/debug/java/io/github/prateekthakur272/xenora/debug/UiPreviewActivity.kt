@@ -85,7 +85,7 @@ class UiPreviewActivity : ComponentActivity() {
                     }
                     "tablet-settings", "tablet-me" -> androidx.compose.foundation.layout.Row(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                         androidx.compose.foundation.layout.Box(Modifier.width(380.dp)) {
-                            if (screen == "tablet-settings") WithBar(MainTab.Settings) { SettingsContent(SettingsUiState(), SettingsActions()) }
+                            if (screen == "tablet-settings") WithBar(MainTab.Profile) { SettingsContent(SettingsUiState(), SettingsActions()) }
                             else WithBar(MainTab.Profile) { MyProfileContent(MyProfileUiState(profile = meProfile, loading = false), MyProfileActions()) }
                         }
                         androidx.compose.material3.VerticalDivider()
@@ -145,7 +145,7 @@ class UiPreviewActivity : ComponentActivity() {
                         }
                     }
                     "contacts" -> WithBar(MainTab.Contacts) { ContactsContent(ContactsUiState(contacts = contacts, totalCount = contacts.size, loading = false), ContactsActions()) }
-                    "settings" -> WithBar(MainTab.Settings) { SettingsContent(SettingsUiState(), SettingsActions()) }
+                    "settings" -> WithBar(MainTab.Profile) { SettingsContent(SettingsUiState(), SettingsActions()) }
                     "profile" -> UserProfileContent(UserProfileUiState(profile = aarav, loading = false), UserProfileActions())
                     "profile-bot" -> UserProfileContent(UserProfileUiState(profile = botProfile, loading = false), UserProfileActions())
                     "me" -> WithBar(MainTab.Profile) { MyProfileContent(MyProfileUiState(profile = meProfile, loading = false, confirmLogout = menu), MyProfileActions()) }

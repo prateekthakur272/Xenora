@@ -27,6 +27,9 @@ jobs:
           java-version: 21
 
       - uses: android-actions/setup-android@v3
+        with:
+          # The action installs the legacy "tools" package by default, which no longer exists and fails the job.
+          packages: ''
 
       - uses: gradle/actions/setup-gradle@v4
 
